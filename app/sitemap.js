@@ -1,1 +1,1 @@
-export default function sitemap(){return[{url:'https://savereelsx.xyz',lastModified:new Date()}]}
+export default function sitemap(){const base='https://savereelsx.xyz';return['','/instagram','/x','/threads'].map(p=>({url:base+p,lastModified:new Date()}))}

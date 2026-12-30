@@ -79,3 +79,13 @@ footer{color:#64748b;font-size:14px;display:flex;gap:8px;align-items:flex-start;
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  html{scroll-behavior:auto}
 }
+.nav{display:flex;gap:18px}.nav a{color:var(--mut);text-decoration:none;font-weight:700}.nav a:hover{color:var(--grn2)}
+.logo{text-decoration:none}
+.samples{margin-top:14px}.sample{background:#16233a;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px}
+.sample:hover{border-color:var(--grn);background:#1d2f4d}
+.center{justify-content:center}
+.cta{display:inline-flex;gap:8px;align-items:center;background:var(--grn);color:#052e16;font-weight:800;text-decoration:none;border-radius:12px;padding:13px 20px;transition:transform .18s var(--ease)}
+.cta:hover{transform:translateY(-2px)}.cta.ghost{background:#16233a;color:var(--txt)}
+.kinds{list-style:none;padding:0;display:grid;gap:10px}.kinds li{display:flex;gap:9px;align-items:center;color:#cbd5e1}.kinds svg{color:var(--grn2);flex:none}
+.faq h2{display:flex;gap:9px;align-items:center}.faq details{border-top:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700}.faq summary:hover{color:var(--grn2)}.faq p{color:var(--mut);line-height:1.6}
