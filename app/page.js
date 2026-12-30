@@ -6,9 +6,9 @@ export default function Home(){
  const [url,setUrl]=useState(''); const [item,setItem]=useState(null); const [saved,setSaved]=useState([]); const [err,setErr]=useState(''); const [q,setQ]=useState(''); const [msg,setMsg]=useState('');
  useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}},[]);
  const persist=v=>{setSaved(v);localStorage.setItem(KEY,JSON.stringify(v))};
- async function preview(e){e.preventDefault();setErr('');setMsg('');
+ async function preview(e){e.preventDefault();setErr('');setMsg('');window.mindcase?.start();
    const r=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});
-   const d=await r.json(); if(!r.ok){setErr(d.error||'Could not preview');return} setItem(d);}
+   const d=await r.json(); if(!r.ok){setErr(d.error||'Could not preview');return} setItem(d);window.mindcase?.finish();}
  function save(){ if(!item)return; if(saved.some(x=>x.url===item.url)){setMsg('Already saved');return} persist([item,...saved]); setMsg('Saved to your collection'); }
  function share(it){ const text=`Saved with SaveReel: ${it.title} ${it.url}`; window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank'); }
  function card(it){ const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
