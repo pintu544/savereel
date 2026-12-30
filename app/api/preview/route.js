@@ -11,6 +11,6 @@ export async function POST(req){
         const m=html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); if(m) title=m.slice(0,180); }
     }catch{}
   }
-  return Response.json({...p,title,author,html,source,savedAt:new Date().toISOString()});
+  return Response.json({...p,title,author,source,savedAt:new Date().toISOString()});
 }
 export async function GET(){return Response.json({ok:true,service:'savereel-preview',legal:'oEmbed/public metadata only, no download circumvention'})}

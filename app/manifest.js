@@ -1,0 +1,1 @@
+export default function manifest(){return{name:'SaveReel',short_name:'SaveReel',description:'Save public X, Instagram and Threads links. Share clean cards.',start_url:'/',display:'standalone',background_color:'#070d1a',theme_color:'#070d1a',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml'}]}}
