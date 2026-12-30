@@ -1,14 +1,14 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {Bookmark,Share2,Trash2,ExternalLink,Search,Download,Copy,ShieldCheck,Link2,Sparkles} from 'lucide-react';
+import {Bookmark,Share2,Trash2,ExternalLink,Search,Download,Copy,ShieldCheck,Link2,Sparkles,Loader2,Play,Heart,Repeat2,AtSign} from 'lucide-react';
 const KEY='savereel-v1';
 export default function Home(){
- const [url,setUrl]=useState(''); const [item,setItem]=useState(null); const [saved,setSaved]=useState([]); const [err,setErr]=useState(''); const [q,setQ]=useState(''); const [msg,setMsg]=useState('');
+ const [url,setUrl]=useState(''); const [item,setItem]=useState(null); const [saved,setSaved]=useState([]); const [err,setErr]=useState(''); const [q,setQ]=useState(''); const [msg,setMsg]=useState(''); const [loading,setLoading]=useState(false);
  useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}},[]);
  const persist=v=>{setSaved(v);localStorage.setItem(KEY,JSON.stringify(v))};
- async function preview(e){e.preventDefault();setErr('');setMsg('');window.mindcase?.start();
+ async function preview(e){e.preventDefault();setErr('');setMsg('');setLoading(true);window.mindcase?.start();
    const r=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});
-   const d=await r.json(); if(!r.ok){setErr(d.error||'Could not preview');return} setItem(d);window.mindcase?.finish();}
+   const d=await r.json(); setLoading(false); if(!r.ok){setErr(d.error||'Could not preview');return} setItem(d);window.mindcase?.finish();}
  function save(){ if(!item)return; if(saved.some(x=>x.url===item.url)){setMsg('Already saved');return} persist([item,...saved]); setMsg('Saved to your collection'); }
  function share(it){ const text=`Saved with SaveReel: ${it.title} ${it.url}`; window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank'); }
  function card(it){ const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
@@ -22,10 +22,15 @@ export default function Home(){
   <header><div className="logo"><Bookmark/> SaveReel</div><span>Break the Feed</span></header>
   <section className="hero"><h1>Save the post.<br/><em>Share the card.</em></h1>
    <p>Paste a public X, Instagram or Threads link. Preview it, save it to your collection, share a clean card back to the feed.</p>
-   <form onSubmit={preview}><Link2/><input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://x.com/user/status/… or instagram.com/reel/…" aria-label="Post link"/><button>Preview</button></form>
+   <form onSubmit={preview}><Link2/><input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://x.com/user/status/… or instagram.com/reel/…" aria-label="Post link"/><button disabled={loading}>{loading?<><Loader2 className="spin" size={17}/> Previewing…</>:'Preview'}</button></form>
    {err&&<p className="err">{err}</p>}{msg&&<p className="ok">{msg}</p>}
    <div className="chips"><span>X posts</span><span>Instagram reels</span><span>Threads posts</span><span><ShieldCheck size={14}/> Legal preview only</span></div>
-  </section>
+  <div className="floaters" aria-hidden="true">
+   <div className="fcard f1"><Play size={18}/><b>Reel</b><span>instagram.com/reel/…</span><Heart size={15}/></div>
+   <div className="fcard f2"><AtSign size={18}/><b>Post</b><span>x.com/user/status/…</span><Repeat2 size={15}/></div>
+   <div className="fcard f3"><Bookmark size={18}/><b>Saved</b><span>threads.net/@user/post/…</span><Share2 size={15}/></div>
+  </div></section>
+  <div className="marquee" aria-hidden="true"><div>{Array(2).fill(['Save the post','Share the card','X','Instagram','Threads','No account','Legal preview']).flat().map((w,i)=><span key={i}>{w} •</span>)}</div></div>
   {item&&<section className="card preview"><div className="meta">{item.platform} · {item.type} {item.author&&<>· @{item.author}</>} <small>via {item.source}</small></div>
    <h2>{item.title}</h2><a href={item.url} target="_blank" rel="noreferrer">{item.url} <ExternalLink size={14}/></a>
    <div className="row"><button onClick={save}><Bookmark size={16}/> Save</button><button className="ghost" onClick={()=>share(item)}><Share2 size={16}/> Share on X</button>
