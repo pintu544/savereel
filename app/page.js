@@ -8,10 +8,10 @@ export default function Home(){
  useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');setSaved(sanitize(v))}catch{}},[]);
  useEffect(()=>{const h=e=>{const tag=document.activeElement?.tagName;if(e.key==='/'&&tag!=='INPUT'&&tag!=='TEXTAREA'){e.preventDefault();urlRef.current?.focus()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchRef.current?.focus()}};addEventListener('keydown',h);return()=>removeEventListener('keydown',h)},[]);
  const persist=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));setSaved(v);return true}catch{setErr('Storage full — export and delete some links');return false}};
- async function preview(e){e.preventDefault();setErr('');setMsg('');setLoading(true);window.mindcase?.start();
+ async function preview(e){e.preventDefault();setErr('');setMsg('');setItem(null);setLoading(true);window.mindcase?.start();
    try{const r=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});
-   const d=await r.json(); if(!r.ok){setErr(d.error||'Could not preview');return} setItem(d);window.mindcase?.finish();}catch{setErr('Network error — check connection and retry')}finally{setLoading(false)}}
- function save(){ if(!item)return; if(saved.some(x=>x.url===item.url)){setMsg('Already saved');return} persist([{...item,collection:collection.trim()||'Inbox',tags:normalizeTags(tags)},...saved]); setMsg('Saved to your collection'); }
+   const d=await r.json(); if(!r.ok){setErr(d.error||'Could not preview');return} setItem(d);}catch{setErr('Network error — check connection and retry')}finally{setLoading(false);window.mindcase?.finish()}}
+ function save(){ if(!item)return; if(saved.some(x=>x.url===item.url)){setMsg('Already saved');return} if(persist([{...item,collection:collection.trim()||'Inbox',tags:normalizeTags(tags)},...saved]))setMsg('Saved to your collection'); }
  function share(it){ const text=`Saved with SaveReel: ${it.title} ${it.url}`; window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank'); }
  function card(it){ const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
    x.fillStyle='#0f172a';x.fillRect(0,0,1200,630);x.fillStyle='#22c55e';x.font='bold 54px sans-serif';x.fillText('SaveReel',60,100);
@@ -21,7 +21,7 @@ export default function Home(){
    const a=document.createElement('a');a.download='savereel-card.png';a.href=c.toDataURL();a.click(); }
  const list=filterSaved(saved,q,filter); const cols=collectionsOf(saved);
  function doExport(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportData(saved)],{type:'application/json'}));a.download='savereel-collection.json';a.click();URL.revokeObjectURL(a.href)}
- async function doImport(e){const f=e.target.files?.[0];if(!f)return;try{const r=mergeImport(saved,JSON.parse(await f.text()));persist(r.list);setMsg(`Imported ${r.added} new links`)}catch(err){setErr(err.message||'Import failed')}e.target.value=''}
+ async function doImport(e){const f=e.target.files?.[0];if(!f)return;try{const r=mergeImport(saved,JSON.parse(await f.text()));if(persist(r.list))setMsg(`Imported ${r.added} new links`)}catch(err){setErr(err.message||'Import failed')}e.target.value=''}
  return <main>
   <header><div className="logo"><Bookmark/> SaveReel</div><span>Break the Feed</span></header>
   <section className="hero"><h1>Save the post.<br/><em>Share the card.</em></h1>
